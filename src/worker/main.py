@@ -37,26 +37,6 @@ class TrainingWorker:
         self.channel = await self.connection.channel()
         await self.channel.basic_qos(prefetch_count=1)
 
-        # Declare exchange
-        await self.channel.exchange_declare(
-            exchange=self.settings.rabbitmq_exchange,
-            exchange_type="topic",
-            durable=True,
-        )
-
-        # Declare queue
-        await self.channel.queue_declare(
-            queue=self.settings.training_queue,
-            durable=True,
-        )
-
-        # Bind queue to exchange
-        await self.channel.queue_bind(
-            queue=self.settings.training_queue,
-            exchange=self.settings.rabbitmq_exchange,
-            routing_key="training.job.#",
-        )
-
         logger.info(
             f"Connected to RabbitMQ, consuming from '{self.settings.training_queue}'"
         )
@@ -177,16 +157,16 @@ class TrainingWorker:
                 signature=signature,
             )
 
-            # Transition model version to Experiment stage
+            # Transition model version to None stage
             client = mlflow.MlflowClient()
             client.transition_model_version_stage(
                 name=model_name,
                 version=model_info.registered_model_version,
-                stage="Experiment",
+                stage="None",
                 archive_existing_versions=True,
             )
             logger.info(
-                f"Transitioned {model_name} version {model_info.registered_model_version} to Experiment"
+                f"Transitioned {model_name} version {model_info.registered_model_version} to None"
             )
 
     async def publish_completion(
