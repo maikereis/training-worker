@@ -157,14 +157,6 @@ class TrainingWorker:
                 signature=signature,
             )
 
-            # Transition model version to None stage
-            client = mlflow.MlflowClient()
-            client.transition_model_version_stage(
-                name=model_name,
-                version=model_info.registered_model_version,
-                stage="None",
-                archive_existing_versions=True,
-            )
             logger.info(
                 f"Transitioned {model_name} version {model_info.registered_model_version} to None"
             )
